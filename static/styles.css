@@ -1,0 +1,40 @@
+body {
+    height: 100vh;
+    padding: 60px 20px 0;
+    min-width: 450px;
+    font-family: helvetica, sans-sans-serif;
+}
+
+.home-icon {
+    width: 30px;
+    height: auto;
+}
+
+.page-header {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 0;
+    padding: 0 20px;
+    height: 50px;
+    z-index: 100;
+    min-width: 450px;
+    background-color: #fff;
+}
+.flex-1 {
+    flex: 1;
+}
+
+#form-box {
+    max-width: 520px !important;
+    border-radius: 8px;
+    box-shadow: 0 0px 3px 0px #bbb;
+}
+
+.align-center {
+    margin: 0 auto;
+}
+
+.cursor-pointer {
+    cursor: pointer;
+}

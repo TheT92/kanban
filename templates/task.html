@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Firestore basics</title>
+    <link type="text/css" href="{{ url_for('static', path='/bootstrap.min.css') }}" rel="stylesheet" />
+    <link type="text/css" href="{{ url_for('static', path='/styles.css') }}" rel="stylesheet" />
+</head>
+
+<body class="pb-3">
+    <div class="page-header d-flex align-items-center justify-content-between">
+        <a href="/"><img class="home-icon" src="{{ url_for('static', path='/images/home.png') }}" /></a>
+        {% if user_token %}
+        <span>{{ user_token.email }} <button class="btn btn-outline-primary ms-2" id="sign-out"
+                onclick="handleLogout()">Sign Out</button></span>
+        {% else %}
+        <a href="/login"><button class="btn btn-primary bg-color-primary" id="sign-out">Sign In</button></a>
+        {% endif %}
+    </div>
+    {% if user_token %}
+    <div id="form-box" class="align-center p-4 w-100 mt-5">
+        <form action="{{('/update-task/' + board_id + "/" + task_id) if task_id is not none else ('/add-task/' + board_id)}}" method="post">
+            <h4 class="text-center">{{'Edit' if task_id is not none else 'Add'}} Task</h4>
+            <input type="hidden" value="{{ board_id }}" name="board_id" />
+            <div class="mb-2">
+                <label for="name" class="form-label">task Name:</label>
+                <input type="text" name="name" class="form-control"
+                    value="{{ task.get('name') if task is not none else '' }}" required />
+            </div>
+            <div class="mb-2">
+                <label for="dueDate" class="form-label">Due Date:</label>
+                <input type="date" name="dueDate" class="form-control"
+                    value="{{ task.get('dueDate') if task is not none else '' }}" required />
+            </div>
+            <div class="mb-3">
+                <label for="dueDate" class="form-label">Task Executor(s):</label></br>
+                {% for user in users_list %}
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" name="executors" value="{{user.id}}"  {{'checked' if task is not none and user.id in task.get('executors') else ''}} >
+                    <label class="form-check-label" for="executors">{{user.get('name')}}</label>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="mb-2 form-check form-switch">
+                <label for="dueDate" class="form-label">Completion:</label>
+                <input class="form-check-input" type="checkbox" value="1" role="switch" name="finished" {{'disabled' if task_id is none else ''}} {{'checked' if task is not none and task.get('finished')
+                else '' }}>
+            </div>
+            <p class="error text-danger text-center">
+                {% if error_message %}
+                {{error_message}}
+                {% endif %}
+            </p>
+            <button type="submit" class="btn btn-primary w-100 mb-2 bg-color-primary">Submit</button>
+        </form>
+    </div>
+    {% endif %}
+</body>
+<script type="module" src="{{ url_for('static', path='/main.js') }}"></script>
+</html>

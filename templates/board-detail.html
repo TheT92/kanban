@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Firestore basics</title>
+    <link type="text/css" href="{{ url_for('static', path='/bootstrap.min.css') }}" rel="stylesheet" />
+    <link type="text/css" href="{{ url_for('static', path='/styles.css') }}" rel="stylesheet" />
+    <link type="text/css" href="{{ url_for('static', path='/board-detail.css') }}" rel="stylesheet" />
+</head>
+
+<body class="board-detail">
+    <div class="page-header d-flex align-items-center justify-content-between">
+        <a href="/"><img class="home-icon" src="{{ url_for('static', path='/images/home.png') }}" /></a>
+        {% if user_token %}
+        <span>{{ user_token.email }} <button class="btn btn-outline-primary ms-2" id="sign-out"
+                onclick="handleLogout()">Sign Out</button></span>
+        {% else %}
+        <a href="/login"><button class="btn btn-primary bg-color-primary" id="sign-out">Sign In</button></a>
+        {% endif %}
+    </div>
+    <h1 class="board-name">{{board.get('name')}}</h1>
+    <div class="board-box d-flex">
+        <div class="info me-4 pe-4 border-end">
+            <div class="mb-3 d-flex align-items-center justify-content-between users-title">
+                <h5 class="mb-0">Users</h5>
+                {% if board.get('createdBy') == user_token['user_id'] %}
+                <a href="/add-board-users?board_id={{board['id']}}"><button
+                        class="btn btn-outline-primary bg-color-primary">Edit
+                        Users</button></a>
+                {% endif %}
+            </div>
+            {% for user in users %}
+            <div class="d-flex align-items-center alert {{'alert-primary' if user['id'] == board.get('createdBy') else 'alert-light'}}" role="alert">
+                <span class="flex-1 text-truncate">{{user.get('name')}}</span>
+                {% if user['id'] == board.get('createdBy')%}
+                <span class="badge text-bg-primary ms-1">Owner</span>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+        </div>
+        <div class="task-wrap flex-1 d-flex flex-column">
+            <div class="mb-3 d-flex align-items-center justify-content-between">
+                <h5 class="mb-0 d-flex align-items-center">Total Tasks<span class="badge ms-2 text-bg-primary">{{
+                        active_tasks | length + complete_tasks | length}}</span></h5>
+                <a href="/add-task/{{board['id']}}"><button class="btn btn-primary bg-color-primary">Create
+                        Task</button></a>
+            </div>
+            <div class="d-flex">
+                <h5 class="flex-1 d-flex align-items-center me-4">Active<span class="badge ms-2 text-bg-warning">{{
+                        active_tasks | length }}</span></h5>
+                <h5 class="flex-1 d-flex align-items-center">Complete<span class="badge ms-2 text-bg-success">{{
+                        complete_tasks | length }}</span></h5>
+            </div>
+            <div class="d-flex flex-1 overflow-hidden">
+                <div class="flex-1 me-4 pe-2 overflow-y-scroll list">
+                    {% for task in active_tasks %}
+                    <div class="task-item overflow-hidden mb-3">
+                        <p class="fs-5 mb-0 text-truncate">{{task.get('name')}}</p>
+                        <div class="form-check form-switch mb-1">
+                            <form action="/updateCompletion/{{task.id}}" method="post">
+                                <input type="hidden" name="board_id" value="{{board['id']}}" />
+                                <input class="form-check-input cursor-pointer" type="checkbox" {{'checked' if task.get('finished')
+                                    else '' }} role="switch" id="switchCheckDefault" onchange="this.form.submit()">
+                                <label class="form-check-label" for="switchCheckDefault">Complete</label>
+                            </form>
+                        </div>
+                        <p class="mb-1 fs-6 text-primary">Due Date: </br>{{task.get('dueDate')}}</p>
+                        <div class="overflow-hidden">
+                            {% if task.get('executors') | length == 0 %}
+                            <span class="badge text-bg-danger mb-2">Unassigned</span>
+                            {% else %}
+                            <span class="fs-6 lh-1">Task Executors:</span>
+                            <p class="mb-2">
+                                {% for executor in task.get('executors') %}
+                                {% for user in users %}
+                                {% if user['id'] == executor %}
+                                <span class="me-2 badge text-bg-primary text-truncate mw-100">{{ user.get('name') }}</span>
+                                {% endif %}
+                                {% endfor %}
+                                {% endfor %}
+                            </p>
+
+                            {% endif %}
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <p class="mb-0 text-end flex-1">
+                                <a href="/update-task/{{board['id']}}/{{task.id}}" class="link-primary me-3">Edit</a>
+                                <a href="/delete-task/{{task.id}}?board_id={{board['id']}}"
+                                    class="link-danger">Delete</a>
+                            </p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="flex-1 pe-2 overflow-y-scroll list">
+                    {% for task in complete_tasks %}
+                    <div class="task-item overflow-hidden mb-3">
+                        <p class="fs-5 mb-0 text-truncate">{{task.get('name')}}</p>
+                        <div class="form-check form-switch">
+                            <form action="/updateCompletion/{{task.id}}" method="post">
+                                <input type="hidden" name="board_id" value="{{board['id']}}" />
+                                <input class="form-check-input cursor-pointer" type="checkbox" {{'checked' if task.get('finished')
+                                    else '' }} role="switch" id="switchCheckDefault" onchange="this.form.submit()">
+                                <label class="form-check-label" for="switchCheckDefault">Complete</label>
+                            </form>
+                        </div>
+                        <p class="fs-6 mb-1 text-success">Complete Time:</br> {{task.get('completeTime') |
+                            format_datetime}}</p>
+                        <div class="overflow-hidden">
+                            {% if task.get('executors') | length == 0 %}
+                            <span class="badge text-bg-danger mb-2">Unassigned</span>
+                            {% else %}
+                            <span class="fs-6 lh-1">Task Executors:</span>
+                            <p class="mb-2">
+                                
+                                {% for executor in task.get('executors') %}
+                                {% for user in users %}
+                                {% if user['id'] == executor %}
+                                <span class="me-2 badge text-bg-primary text-truncate mw-100">{{ user.get('name') }}</span>
+                                {% endif %}
+                                {% endfor %}
+                                {% endfor %}
+                            </p>
+
+                            {% endif %}
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <p class="mb-0 text-end flex-1">
+                                <a href="/update-task/{{board['id']}}/{{task.id}}" class="link-primary me-3">Edit</a>
+                                <a href="/delete-task/{{task.id}}?board_id={{board['id']}}"
+                                    class="link-danger">Delete</a>
+                            </p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+
+
+
+
+    </div>
+</body>
+<script type="module" src="{{ url_for('static', path='/main.js') }}"></script>
+
+</html>

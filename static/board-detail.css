@@ -1,0 +1,28 @@
+.board-detail .board-name {
+    margin-bottom: 16px !important;
+    height: 40px !important;
+    line-height: 40px !important;
+}
+.board-detail .info {
+    width: 25%;
+}
+.board-detail .users-title {
+    margin-bottom: 16px !important;
+    height: 40px !important;
+    line-height: 40px !important;
+}
+.board-detail .list {
+    padding: 10px 8px;
+    background-color: rgb(247, 248, 249);
+}
+.board-detail .task-item {
+    padding: 10px;
+    border: 1px solid #dfdfdf;
+    border-radius: 8px; 
+    background-color: #fff;
+}
+
+.board-detail .task-wrap {
+    height: calc(100vh - 136px);
+    overflow: hidden;
+}

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Firestore basics</title>
+    <link type="text/css" href="{{ url_for('static', path='/bootstrap.min.css') }}" rel="stylesheet" />
+    <link type="text/css" href="{{ url_for('static', path='/styles.css') }}" rel="stylesheet" />
+    <link type="text/css" href="{{ url_for('static', path='/main.css') }}" rel="stylesheet" />
+</head>
+
+<body id="main">
+    <div class="page-header d-flex align-items-center justify-content-between">
+        <a href="/"><img class="home-icon" src="{{ url_for('static', path='/images/home.png') }}" /></a>
+        <div>
+            {% if user_token %}
+            <span class="me-2">{{ user_token.email }}</span>
+            <button class="btn btn-outline-primary" id="sign-out" onclick="handleLogout()">Sign Out</button>
+            {% else %}
+            <a href="/login"><button class="btn btn-primary bg-color-primary">Sign In</button></a>
+            {% endif %}
+        </div>
+    </div>
+    <h2 class="text-primary d-flex justify-content-between">
+        My boards
+        {% if user_token %}
+        <a href="/add-board"><button class="btn btn-success btn-add mb-2" type="button">Add
+                Board</button></a>
+        {% endif %}
+    </h2>
+    {% if error_message %}
+    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+        <b>{{error_message}}</b>
+        <a href="/"><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></a>
+    </div>
+    {% endif %}
+    <div class="boards-list">
+        {% for board in boards_list %}
+        <div class="board-card">
+            <div class="board-card-body d-flex flex-column">
+                <a class="d-block flex-1" href="/board/{{board.id}}">
+                    <h3 class="text-truncate">{{ board.get('name') }}</h3>
+                    {% if board.get('createdBy') == user_token['user_id'] %}
+                    <h5 class="text-end"><span class="badge text-bg-primary">My Board</span></h5>
+                </a>
+                <div class="d-flex justify-content-end">
+                    <a href="/update-board/{{board.id}}">
+                        <button class="btn btn-sm btn-outline-primary me-2">Rename</button>
+                    </a>
+                    <form action="/delete-board/{{board.id}}" method="post">
+                        <input type="hidden" value="{{ board.id }}" name="id" />
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+
+        </div>
+        {% endfor %}
+    </div>
+
+    <script type="module" src="{{ url_for('static', path='/bootstrap.bundle.min.js') }}"></script>
+    <script type="module" src="{{ url_for('static', path='/main.js') }}"></script>
+</body>
+
+</html>
